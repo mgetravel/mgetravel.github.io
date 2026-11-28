@@ -136,7 +136,7 @@ gtag('config', 'G-XK24J3F093');
     <div class="ready" id="hReadyBox" hidden>
       <div class="ready-title">طلبك جاهز</div>
       <p class="ready-text">اضغط الزر لفتح واتساب وإرسال الطلب، وسنرد عليك بالفنادق والأسعار المتاحة قبل أي حجز.</p>
-      <a class="btn btn-wa" id="hWaLink" href="#" target="_blank" rel="noreferrer">فتح واتساب وإرسال الطلب</a>
+      <button type="button" class="btn btn-wa" id="hWaLink">فتح واتساب وإرسال الطلب</button>
     </div>
   </form>
   <div class="caption">هذا نموذج طلب فقط، يرسل التفاصيل إلينا على واتساب. لا توجد أسعار مباشرة هنا ولا يتم أي حجز أو دفع من الصفحة.</div>
@@ -251,11 +251,13 @@ function hBuildMessage(){
   return lines.join('\n');
 }
 
+var lastHWaUrl = '';
+$('hWaLink').addEventListener('click', function(){ if(lastHWaUrl){ window.open(lastHWaUrl, '_blank'); } });
 $('hotelForm').addEventListener('submit', function(e){
   e.preventDefault();
   if(!hValidate()){ $('hReadyBox').hidden = true; return; }
   var url = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(hBuildMessage());
-  $('hWaLink').href = url;
+  lastHWaUrl = url;
   $('hReadyBox').hidden = false;
   $('hReadyBox').scrollIntoView({behavior:'smooth', block:'center'});
   try { window.open(url, '_blank'); } catch (err) { /* the button stays available */ }
