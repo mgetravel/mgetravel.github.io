@@ -171,7 +171,7 @@ gtag('config', 'G-XK24J3F093');
     <div class="ready" id="readyBox" hidden>
       <div class="ready-title">طلبك جاهز</div>
       <p class="ready-text">اضغط الزر لفتح واتساب وإرسال الطلب، وسنرد عليك بالأسعار المتاحة قبل أي حجز.</p>
-      <a class="btn btn-wa" id="waLink" href="#" target="_blank" rel="noreferrer">فتح واتساب وإرسال الطلب</a>
+      <button type="button" class="btn btn-wa" id="waLink">فتح واتساب وإرسال الطلب</button>
     </div>
   </form>
   <div class="caption">هذا نموذج طلب فقط، يرسل التفاصيل إلينا على واتساب. لا توجد أسعار مباشرة هنا ولا يتم أي حجز أو دفع من الصفحة.</div>
@@ -402,11 +402,13 @@ function buildMessage(){
   return lines.join('\n');
 }
 
+var lastWaUrl = '';
+$('waLink').addEventListener('click', function(){ if(lastWaUrl){ window.open(lastWaUrl, '_blank'); } });
 $('bookForm').addEventListener('submit', function(e){
   e.preventDefault();
   if(!validate()){ $('readyBox').hidden = true; return; }
   var url = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(buildMessage());
-  $('waLink').href = url;
+  lastWaUrl = url;
   $('readyBox').hidden = false;
   $('readyBox').scrollIntoView({behavior:'smooth', block:'center'});
   try { window.open(url, '_blank'); } catch (err) { /* the button stays available */ }
