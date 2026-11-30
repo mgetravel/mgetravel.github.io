@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>متابعة ملفك | ام جي إي ترافيل</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+.pf{display:grid;gap:12px;max-width:420px;margin:0 auto}
+.pf label{font-weight:700;color:var(--navy);font-size:14px}
+.pf input{width:100%;min-height:48px;border:1px solid var(--hairline);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;direction:ltr;text-align:right}
+.err{background:#fdecee;color:var(--red);border-radius:12px;padding:10px 14px;font-weight:700}
+.demo{background:#fff6d6;border:1px dashed var(--gold);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+.sum{background:var(--sand);border-radius:16px;padding:16px;margin-bottom:18px}
+.sum b{color:var(--navy)}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;position:relative}
+.steps li::before{content:"";position:absolute;inset-inline-start:13px;top:38px;bottom:-10px;width:2px;background:var(--hairline)}
+.steps li:last-child::before{display:none}
+.dot{flex:0 0 28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--hairline);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--ink2);z-index:1}
+.steps .done .dot{background:#0E7C86;border-color:#0E7C86;color:#fff}
+.steps .now .dot{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.steps .now .t{color:var(--navy);font-weight:800}
+.steps .t{font-weight:500;color:var(--ink2)}
+.steps .done .t{color:var(--ink)}
+.next{background:#fff6d6;border-radius:16px;padding:16px;margin-top:18px}
+.next h3{margin:0 0 6px;font-size:16px;color:var(--navy)}
+.upd{color:var(--ink2);font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in"><a class="brand" href="/"><img src="/assets/logo-white.png" alt=""><span>ام جي إي ترافيل</span></a></div></div>
+<div class="card">
+<h1 class="page-h">متابعة حالة ملفك</h1>
+<form class="pf" id="f" autocomplete="off">
+  <label for="code">كود الملف (اللي بعتناهولك على واتساب)</label>
+  <input id="code" name="code" placeholder="MGE-XXXX-XXXX-XXXX" required>
+  <label for="p4">آخر 4 أرقام من رقم موبايلك</label>
+  <input id="p4" name="p4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="0000" required>
+  <button class="btn btn-gold" type="submit">اعرف حالة ملفي</button>
+  <div class="err" id="err" hidden></div>
+</form>
+<section id="res" hidden>
+  <div class="sum"><div>أهلاً <b id="nm"></b></div><div>الخدمة: <b id="svc"></b></div><div>كود الملف: <bdi id="cd"></bdi></div></div>
+  <ol class="steps" id="steps"></ol>
+  <div class="next"><h3>المطلوب منك دلوقتي</h3><div id="nx"></div></div>
+  <div class="upd" id="upd"></div>
+  <p style="margin-top:18px"><a class="btn btn-wa" id="wa" target="_blank" rel="noreferrer">كلمنا على واتساب بخصوص ملفك</a></p>
+  <p><button class="btn btn-ghost" id="back" type="button">بحث بكود تاني</button></p>
+</section>
+<footer>ام جي إي ترافيل · واتساب <bdi>01222814040</bdi> · الصفحة دي للمتابعة فقط، بتعرض الاسم الأول وحالة الملف فقط، من غير أرقام جوازات ولا مستندات.</footer>
+</div>
+<script>
+// API_URL: Google Apps Script web app (see apps-script/Code.gs).
+var API_URL = "https://script.google.com/macros/s/AKfycbwjIcOOJMUSg8ASjIEj_LWhfhzlLg2T_CYemH81KIzd_dtf3MUrlARhn--UyrLBJrWhZA/exec";
+function $(i){return document.getElementById(i)}
+
+function show(d){
+  $("f").hidden=true;
+  $("nm").textContent=d.name;$("svc").textContent=d.service;$("cd").textContent=d.code;
+  var s=$("steps");s.innerHTML="";
+  d.stages.forEach(function(t,i){var li=document.createElement("li");li.className=i<d.stage?"done":(i==d.stage?"now":"");
+    li.innerHTML='<span class="dot">'+(i<d.stage?"✓":(i+1))+'</span><span class="t"></span>';li.lastChild.textContent=t;s.appendChild(li)});
+  $("nx").textContent=d.next;$("upd").textContent="آخر تحديث: "+d.updated;
+  $("wa").href="https://wa.me/201222814040?text="+encodeURIComponent("بخصوص ملفي كود "+d.code);
+  $("res").hidden=false;
+}
+function fail(m){var e=$("err");e.textContent=m;e.hidden=false}
+$("back").onclick=function(){$("res").hidden=true;$("f").hidden=false;$("f").reset();$("err").hidden=true;};
+$("f").onsubmit=function(ev){
+  ev.preventDefault();$("err").hidden=true;
+  var code=$("code").value.trim().toUpperCase(),p4=$("p4").value.trim();
+  var bad="البيانات غير مطابقة. راجع الكود وآخر 4 أرقام، أو كلمنا على واتساب.";
+  // POST body, not URL: keeps the code out of browser history and query logs.
+  // String body = text/plain = CORS simple request, no preflight needed.
+  fetch(API_URL,{method:"POST",body:JSON.stringify({code:code,p4:p4})}).then(function(x){return x.json()}).then(function(d){
+    if(d.ok){show(d.data)}else fail(bad)
+  }).catch(function(){fail("حصلت مشكلة في الاتصال. جرّب تاني بعد شوية.")});
+};
+</script>
+</body>
+</html>
