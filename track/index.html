@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <title>متابعة ملفك | ام جي إي ترافيل</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
@@ -12,7 +13,7 @@
 .pf label{font-weight:700;color:var(--navy);font-size:14px}
 .pf input{width:100%;min-height:48px;border:1px solid var(--hairline);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;direction:ltr;text-align:right}
 .err{background:#fdecee;color:var(--red);border-radius:12px;padding:10px 14px;font-weight:700}
-.demo{background:#fff6d6;border:1px dashed var(--gold);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+
 .sum{background:var(--sand);border-radius:16px;padding:16px;margin-bottom:18px}
 .sum b{color:var(--navy)}
 .steps{list-style:none;margin:0;padding:0}
@@ -28,6 +29,13 @@
 .next{background:#fff6d6;border-radius:16px;padding:16px;margin-top:18px}
 .next h3{margin:0 0 6px;font-size:16px;color:var(--navy)}
 .upd{color:var(--ink2);font-size:13px;margin-top:10px}
+.fcards{display:grid;gap:12px;margin-top:6px}
+.fcard{display:block;width:100%;text-align:right;background:#fff;border:1px solid var(--hairline);border-radius:14px;padding:14px 16px;cursor:pointer;font:inherit}
+.fcard:hover{border-color:var(--gold)}
+.fcard .fs{font-weight:800;color:var(--navy);font-size:16px}
+.fcard .ft{display:inline-block;margin-top:6px;background:#eef4f5;color:#0E7C86;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.backlink{background:none;border:none;color:var(--navy);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0;margin-bottom:10px}
+
 </style>
 </head>
 <body>
@@ -42,7 +50,13 @@
   <button class="btn btn-gold" type="submit">اعرف حالة ملفي</button>
   <div class="err" id="err" hidden></div>
 </form>
+<section id="flist" hidden>
+  <div class="sum"><div>أهلاً <b id="nm2"></b></div><div>اختار الملف اللي عاوز تشوف حالته:</div></div>
+  <div class="fcards" id="fcards"></div>
+  <p><button class="btn btn-ghost" id="back2" type="button">بحث بكود تاني</button></p>
+</section>
 <section id="res" hidden>
+  <button class="backlink" id="toList" type="button" hidden>→ كل ملفاتك</button>
   <div class="sum"><div>أهلاً <b id="nm"></b></div><div>الخدمة: <b id="svc"></b></div><div>كود الملف: <bdi id="cd"></bdi></div></div>
   <ol class="steps" id="steps"></ol>
   <div class="next"><h3>المطلوب منك دلوقتي</h3><div id="nx"></div></div>
@@ -59,16 +73,56 @@ function $(i){return document.getElementById(i)}
 
 function show(d){
   $("f").hidden=true;
-  $("nm").textContent=d.name;$("svc").textContent=d.service;$("cd").textContent=d.code;
+  if(d.files && d.files.length>1){
+    $("nm2").textContent=d.name;
+    var c=$("fcards");c.innerHTML="";
+    d.files.forEach(function(f,i){
+      var b=document.createElement("button");b.type="button";b.className="fcard";
+      var st=f.stages[f.stage]||"";
+      b.innerHTML='<span class="fs"></span><br><span class="ft"></span>';
+      b.querySelector(".fs").textContent=f.service;
+      b.querySelector(".ft").textContent=st;
+      b.onclick=function(){showFile(d,i)};
+      c.appendChild(b);
+    });
+    $("flist").hidden=false;
+    return;
+  }
+  showFile(d,0);
+}
+function showFile(d,i){
+  var f=d.files?d.files[i]:d;
+  $("flist").hidden=true;
+  $("nm").textContent=d.name;$("svc").textContent=f.service;$("cd").textContent=d.code;
   var s=$("steps");s.innerHTML="";
-  d.stages.forEach(function(t,i){var li=document.createElement("li");li.className=i<d.stage?"done":(i==d.stage?"now":"");
-    li.innerHTML='<span class="dot">'+(i<d.stage?"✓":(i+1))+'</span><span class="t"></span>';li.lastChild.textContent=t;s.appendChild(li)});
-  $("nx").textContent=d.next;$("upd").textContent="آخر تحديث: "+d.updated;
-  $("wa").href="https://wa.me/201222814040?text="+encodeURIComponent("بخصوص ملفي كود "+d.code);
+  f.stages.forEach(function(t,j){var li=document.createElement("li");li.className=j<f.stage?"done":(j==f.stage?"now":"");
+    li.innerHTML='<span class="dot">'+(j<f.stage?"✓":(j+1))+'</span><span class="t"></span>';li.lastChild.textContent=t;s.appendChild(li)});
+  $("nx").textContent=f.next;$("upd").textContent="آخر تحديث: "+f.updated;
+  $("wa").href="https://wa.me/201222814040?text="+encodeURIComponent("بخصوص ملف "+f.service+" كود "+d.code);
+  $("toList").hidden=!(d.files&&d.files.length>1);
   $("res").hidden=false;
 }
 function fail(m){var e=$("err");e.textContent=m;e.hidden=false}
-$("back").onclick=function(){$("res").hidden=true;$("f").hidden=false;$("f").reset();$("err").hidden=true;};
+
+// Personal link: ?code=MGE-.... prefills the code, then the query is stripped
+// from the address bar so it does not sit in history or leak as a Referer.
+// The code alone grants nothing; the last-4 is still required. Invalid
+// formats are ignored silently and the normal form shows.
+(function(){
+  try{
+    var q=new URLSearchParams(location.search),raw=q.get("code");
+    if(raw!==null){
+      var c=raw.trim().toUpperCase();
+      if(/^MGE-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(c)){
+        $("code").value=c;$("p4").focus();
+      }
+      history.replaceState(null,"",location.pathname);
+    }
+  }catch(e){}
+})();
+function toForm(){$("res").hidden=true;$("flist").hidden=true;$("f").hidden=false;$("f").reset();$("err").hidden=true;}
+$("back").onclick=toForm;$("back2").onclick=toForm;
+$("toList").onclick=function(){$("res").hidden=true;$("flist").hidden=false;};
 $("f").onsubmit=function(ev){
   ev.preventDefault();$("err").hidden=true;
   var code=$("code").value.trim().toUpperCase(),p4=$("p4").value.trim();
