@@ -138,7 +138,7 @@ a.tile:hover{background:#D8F0EC}
 
 
 /* MGE wordmark logo (Dec 2026) */
-.brand img{display:none}
+.brand img{display:none!important}
 .brand::before{content:"";display:inline-block;width:150px;height:33px;background:url(/assets/logo-wordmark.svg) left center/contain no-repeat}
-.hero-logo{display:none}
+.hero-logo{display:none!important}
 .hero::before{content:"";display:block;width:260px;height:57px;margin:0 auto 8px;background:url(/assets/logo-wordmark.svg) center/contain no-repeat}
