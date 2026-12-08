@@ -16,18 +16,26 @@
 
 .sum{background:var(--sand);border-radius:16px;padding:16px;margin-bottom:18px}
 .sum b{color:var(--navy)}
-.steps{list-style:none;margin:0;padding:0}
-.steps li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;position:relative}
-.steps li::before{content:"";position:absolute;inset-inline-start:13px;top:38px;bottom:-10px;width:2px;background:var(--hairline)}
-.steps li:last-child::before{display:none}
-.dot{flex:0 0 28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--hairline);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--ink2);z-index:1}
-.steps .done .dot{background:#0E7C86;border-color:#0E7C86;color:#fff}
-.steps .now .dot{background:var(--gold);border-color:var(--gold);color:var(--navy)}
-.steps .now .t{color:var(--navy);font-weight:800}
-.steps .t{font-weight:500;color:var(--ink2)}
-.steps .done .t{color:var(--ink)}
-.next{background:#fff6d6;border-radius:16px;padding:16px;margin-top:18px}
-.next h3{margin:0 0 6px;font-size:16px;color:var(--navy)}
+.pv-bar{display:flex;gap:6px;margin:6px 0 4px;padding:0;list-style:none}
+.pv-st{flex:1;text-align:center}
+.pv-dot{width:30px;height:30px;line-height:30px;border-radius:50%;margin:0 auto 6px;font-size:13px;font-weight:700;background:#e7edec;color:#7b8a89;border:1px solid #d7e0df}
+.pv-st.done .pv-dot{background:#0f6b6b;color:#fff;border-color:#0f6b6b}
+.pv-st.cur .pv-dot{background:#e9a11a;color:#fff;border-color:#e9a11a;box-shadow:0 0 0 4px #fbe6bd}
+.pv-lbl{font-size:11px;color:#6d7c7b;line-height:1.3}
+.pv-st.done .pv-lbl{color:#0f6b6b;font-weight:700}
+.pv-st.cur .pv-lbl{color:#8a5b00;font-weight:700}
+.pv-cap{font-size:12px;color:#4a5a59;margin:6px 0 14px}
+.pv-rows{border:1px solid #e3ebea;border-radius:12px;overflow:hidden;margin-bottom:12px}
+.pv-row{display:flex;gap:10px;padding:11px 14px;border-top:1px solid #eef3f2;background:#fff;align-items:flex-start}
+.pv-row:first-child{border-top:0}
+.pv-row[hidden]{display:none}
+.pv-k{min-width:96px;font-size:12.5px;color:#7b8a89;font-weight:700}
+.pv-v{font-size:14px;color:#173a3a;line-height:1.7}
+.pv-meta{font-size:11.5px;color:#9aa8a7}
+.pv-pb{height:7px;background:#e7edec;border-radius:99px;margin:8px 0 6px;overflow:hidden;max-width:260px;direction:rtl}
+.pv-pb i{display:block;height:100%;background:#0f6b6b;border-radius:99px}
+.pv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pv-chip{font-size:12px;background:#fdf0f0;color:#a12a2a;border:1px solid #f3d2d2;border-radius:999px;padding:3px 10px}
 .upd{color:var(--ink2);font-size:13px;margin-top:10px}
 .fcards{display:grid;gap:12px;margin-top:6px}
 .fcard{display:block;width:100%;text-align:right;background:#fff;border:1px solid var(--hairline);border-radius:14px;padding:14px 16px;cursor:pointer;font:inherit}
@@ -58,8 +66,13 @@
 <section id="res" hidden>
   <button class="backlink" id="toList" type="button" hidden>→ كل ملفاتك</button>
   <div class="sum"><div>أهلاً <b id="nm"></b></div><div>الخدمة: <b id="svc"></b></div><div>كود الملف: <bdi id="cd"></bdi></div></div>
-  <ol class="steps" id="steps"></ol>
-  <div class="next"><h3>المطلوب منك دلوقتي</h3><div id="nx"></div></div>
+  <ol class="pv-bar" id="steps"></ol>
+  <div class="pv-cap" id="cap"></div>
+  <div class="pv-rows">
+    <div class="pv-row"><div class="pv-k">المطلوب منك</div><div class="pv-v" id="nx"></div></div>
+    <div class="pv-row" id="apr" hidden><div class="pv-k">موعد السفارة</div><div class="pv-v"><span id="apd"></span><br><span class="pv-meta" id="apl"></span></div></div>
+    <div class="pv-row" id="dcr" hidden><div class="pv-k">المستندات</div><div class="pv-v"><span id="dcn"></span><div class="pv-pb"><i id="dcb"></i></div><div class="pv-chips" id="dcc"></div></div></div>
+  </div>
   <div class="upd" id="upd"></div>
   <p style="margin-top:18px"><a class="btn btn-wa" id="wa" target="_blank" rel="noreferrer">كلمنا على واتساب بخصوص ملفك</a></p>
   <p><button class="btn btn-ghost" id="back" type="button">بحث بكود تاني</button></p>
@@ -95,9 +108,21 @@ function showFile(d,i){
   $("flist").hidden=true;
   $("nm").textContent=d.name;$("svc").textContent=f.service;$("cd").textContent=d.code;
   var s=$("steps");s.innerHTML="";
-  f.stages.forEach(function(t,j){var li=document.createElement("li");li.className=j<f.stage?"done":(j==f.stage?"now":"");
-    li.innerHTML='<span class="dot">'+(j<f.stage?"✓":(j+1))+'</span><span class="t"></span>';li.lastChild.textContent=t;s.appendChild(li)});
-  $("nx").textContent=f.next;$("upd").textContent="آخر تحديث: "+f.updated;
+  f.stages.forEach(function(t,j){var li=document.createElement("li");li.className="pv-st "+(j<f.stage?"done":(j==f.stage?"cur":""));
+    var dt=document.createElement("div");dt.className="pv-dot";dt.textContent=j<f.stage?"\u2713":String(j+1);
+    var lb=document.createElement("div");lb.className="pv-lbl";lb.textContent=t;li.appendChild(dt);li.appendChild(lb);s.appendChild(li)});
+  $("cap").textContent="المرحلة "+(f.stage+1)+" من "+f.stages.length+" \u2014 "+(f.stages[f.stage]||"");
+  $("nx").textContent=f.next;
+  var ap=(f.appt||"").split("|");
+  $("apr").hidden=!ap[0];
+  if(ap[0]){$("apd").textContent=ap[0];$("apl").textContent=ap[1]||""}
+  var ar=function(n){return String(n).replace(/[0-9]/g,function(c){return "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".charAt(+c)})};
+  var miss=(f.docsMissing||"").split("|").filter(function(x){return x}),have=parseInt(f.docsHave,10)||0,tot=have+miss.length;
+  $("dcr").hidden=!tot;
+  if(tot){$("dcn").textContent=ar(have)+" \u0645\u0646 "+ar(tot)+" \u062c\u0627\u0647\u0632\u0629"+(miss.length?" \u00b7 \u0646\u0627\u0642\u0635 "+ar(miss.length):"");
+    $("dcb").style.width=Math.round(have*100/tot)+"%";
+    var c=$("dcc");c.innerHTML="";miss.forEach(function(m){var sp=document.createElement("span");sp.className="pv-chip";sp.textContent=m;c.appendChild(sp)})}
+  $("upd").textContent="آخر تحديث: "+f.updated;
   $("wa").href="https://wa.me/201222814040?text="+encodeURIComponent("بخصوص ملف "+f.service+" كود "+d.code);
   $("toList").hidden=!(d.files&&d.files.length>1);
   $("res").hidden=false;
@@ -146,3 +171,4 @@ $("f").onsubmit=function(ev){
 </script>
 </body>
 </html>
+
