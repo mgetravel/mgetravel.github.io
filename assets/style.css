@@ -142,3 +142,5 @@ a.tile:hover{background:#D8F0EC}
 .brand::before{content:"";display:inline-block;width:150px;height:33px;background:url(/assets/logo-wordmark.svg) left center/contain no-repeat}
 .hero-logo{display:none!important}
 .hero::before{content:"";display:block;width:260px;height:57px;margin:0 auto 8px;background:url(/assets/logo-wordmark.svg) center/contain no-repeat}
+
+.hero-sub{display:none}
