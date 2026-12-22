@@ -2,15 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mgetravel.github.io/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://mgetravel.github.io/flights/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://mgetravel.github.io/hotels/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://mgetravel.github.io/visas/</loc>
@@ -18,7 +18,23 @@
   </url>
   <url>
     <loc>https://mgetravel.github.io/visas/schengen/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://mgetravel.github.io/visas/france/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://mgetravel.github.io/visas/germany/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://mgetravel.github.io/visas/greece/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://mgetravel.github.io/visas/tls-alexandria/</loc>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://mgetravel.github.io/videos/</loc>
@@ -41,23 +57,15 @@
     <lastmod>2026-12-15</lastmod>
   </url>
   <url>
-    <loc>https://mgetravel.github.io/visas/tls-alexandria/</loc>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
     <loc>https://mgetravel.github.io/contact/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
-    <loc>https://mgetravel.github.io/visas/france/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://mgetravel.github.io/privacy.html</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
-    <loc>https://mgetravel.github.io/visas/germany/</loc>
-    <lastmod>2026-11-28</lastmod>
-  </url>
-  <url>
-    <loc>https://mgetravel.github.io/visas/greece/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://mgetravel.github.io/terms.html</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
 </urlset>
